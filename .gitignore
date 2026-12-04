@@ -1,0 +1,13 @@
+# binarki i artefakty kompilacji
+*.out.bin
+*.o
+*.exe
+a.out
+/build/
+target/
+*.class
+__pycache__/
+*.pyc
+node_modules/
+.idea/
+.vscode/
