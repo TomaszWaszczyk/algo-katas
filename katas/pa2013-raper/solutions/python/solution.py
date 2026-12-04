@@ -1,18 +1,18 @@
-"""Raper (PA 2013, runda 5A) — Aliens trick + zachłan z "żalem" na kopcu.
+"""Raper (PA 2013, round 5A) — Aliens trick + regret greedy on a heap.
 
-Ta sama idea co solutions/cpp/solution.cpp. W Pythonie dla n ~ 5*10^5
-będzie za wolno na limity olimpijskie — to wersja do nauki.
+Same idea as solutions/cpp/solution.cpp. In Python it is too slow for
+n ~ 5*10^5 under contest limits — this version is for learning.
 """
 import heapq
 import sys
 
 
 def relaxed(a, b, lam):
-    """Min. suma (A[i] + B[j] - lam) po dowolnej liczbie par i <= j.
+    """Min. sum of (A[i] + B[j] - lam) over any number of pairs i <= j.
 
-    Zwraca (koszt, maksymalna liczba par wśród rozwiązań optymalnych).
-    Elementy kopca: (wartość, typ), typ 0 = świeże A (+1 para),
-    typ 1 = "żal" -B[j] (podmiana brokatu, liczba par bez zmian).
+    Returns (cost, maximum pair count among optimal solutions).
+    Heap items: (value, type), type 0 = fresh A (+1 pair),
+    type 1 = "regret" -B[j] (glitter-day swap, pair count unchanged).
     """
     heap = []
     cost = 0

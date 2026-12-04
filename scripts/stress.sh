@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Stress test: porównuje solutions/<JĘZYK>/solution.* z solutions/cpp/brute.cpp
-# na losowych testach z gen.py.
-# Użycie: scripts/stress.sh KATALOG_KATA [JĘZYK=cpp] [ITERACJE=500]
+# Stress test: compares solutions/<LANG>/solution.* with the kata's brute.*
+# on random tests from gen.py.
+# Usage: scripts/stress.sh KATA_DIR [LANG=cpp] [ITERATIONS=500]
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/lang.sh"
@@ -14,7 +14,7 @@ for ((i = 1; i <= iters; i++)); do
     python3 "$dir/gen.py" "$i" > "$tmp/in"
     a=$($sol < "$tmp/in"); b=$($brute < "$tmp/in")
     if [[ "$a" != "$b" ]]; then
-        echo "BŁĄD na seedzie $i: $lang=$a brute=$b"; cat "$tmp/in"; exit 1
+        echo "MISMATCH on seed $i: $lang=$a brute=$b"; cat "$tmp/in"; exit 1
     fi
 done
-echo "OK [$lang]: $iters testów zgodnych z brute"
+echo "OK [$lang]: $iters tests agree with brute"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Wspólna logika: jak skompilować i uruchomić plik rozwiązania w danym języku.
-# Użycie (source): build_solution PLIK KATALOG_BUILD  -> wypisuje polecenie uruchomienia
-# Nowy język = nowa gałąź w case poniżej.
+# Shared logic: how to build and run a solution file in a given language.
+# Usage (source it): build_solution FILE BUILD_DIR  -> prints the run command
+# New language = new branch in the case below.
 
 build_solution() {
     local src=$1 out=$2 name
@@ -30,7 +30,7 @@ build_solution() {
             javac -d "$out/$name.java.d" "$src" >&2
             echo "java -cp $out/$name.java.d Main" ;;
         *)
-            echo "nieobsługiwane rozszerzenie: $src" >&2
+            echo "unsupported extension: $src" >&2
             return 1 ;;
     esac
 }

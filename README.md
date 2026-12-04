@@ -1,49 +1,49 @@
 # algo-katas
 
-Zadania algorytmiczne (Potyczki Algorytmiczne, OI, Codeforces…) rozwiązywane
-w kilku językach, każde z tutorialem i testami.
+Algorithmic problems (Potyczki Algorytmiczne, Polish OI, Codeforces…) solved
+in several languages, each with a tutorial and tests. Problem statements stay
+in their original language; everything else is in English.
 
-## Struktura
+## Layout
 
 ```
 katas/
-  <źródło><rok>-<nazwa>/          np. pa2013-raper
-    README.md                     tutorial: treść, obserwacje, rozwiązanie, złożoność
-    gen.py                        generator losowych testów (dla stress testów)
+  <source><year>-<name>/          e.g. pa2013-raper
+    README.md                     statement (original language) + tutorial
+    gen.py                        random test generator (for stress tests)
     tests/
-      *.in / *.out                testy wspólne dla wszystkich języków
+      *.in / *.out                tests shared by all languages
     solutions/
-      cpp/solution.cpp            jedno rozwiązanie na język…
-      cpp/brute.cpp               …i opcjonalnie wolny, pewny brute
+      cpp/solution.cpp            one solution per language…
+      cpp/brute.cpp               …plus an optional slow, trusted brute
       python/solution.py
       go/solution.go
       rust/solution.rs
       …
-templates/kata/                   szablon nowego kata
+templates/kata/                   template for a new kata
 scripts/
-  new-kata.sh                     nowe kata z szablonu
-  test.sh                         testy przykładowe (wszystkie kata / języki)
-  stress.sh                       losowe porównanie rozwiązania z brute
-  lang.sh                         jak zbudować i uruchomić dany język
+  new-kata.sh                     new kata from the template
+  test.sh                         sample tests (all katas / languages)
+  stress.sh                       random comparison of a solution against brute
+  lang.sh                         how to build and run each language
 ```
 
-Wszystkie rozwiązania czytają ze **stdin** i piszą na **stdout**, więc te same
-testy działają dla każdego języka. Język rozpoznawany jest po rozszerzeniu
-pliku `solution.*`. Obsługiwane: C++, C, Python, Go, Rust, JavaScript,
-TypeScript, Java (klasa `Main`). Nowy język dodajesz jedną gałęzią `case`
-w `scripts/lang.sh`.
+Every solution reads **stdin** and writes **stdout**, so the same tests work
+for every language. The language is detected from the `solution.*` file
+extension. Supported: C++, C, Python, Go, Rust, JavaScript, TypeScript, Java
+(class `Main`). To add a language, add one `case` branch in `scripts/lang.sh`.
 
-## Użycie
+## Usage
 
 ```bash
-scripts/new-kata.sh oi2020-cukierki cpp python go   # nowe kata
-scripts/test.sh                                     # wszystko
-scripts/test.sh katas/pa2013-raper python           # jedno kata, jeden język
+scripts/new-kata.sh oi2020-candies cpp python go    # new kata
+scripts/test.sh                                     # everything
+scripts/test.sh katas/pa2013-raper python           # one kata, one language
 scripts/stress.sh katas/pa2013-raper cpp 2000       # stress test vs brute
 ```
 
-## Kata
+## Katas
 
-| Kata | Temat | Języki |
-|------|-------|--------|
-| [PA 2013 — Raper](katas/pa2013-raper/) | zachłan z żalem, Aliens trick | C++, Python |
+| Kata | Topic | Languages |
+|------|-------|-----------|
+| [PA 2013 — Raper](katas/pa2013-raper/) | regret greedy, Aliens trick | C++, Python |

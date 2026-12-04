@@ -1,5 +1,5 @@
-// Raper (PA 2013, runda 5A) — Aliens trick (WQS binary search) + zachłan z "żalem".
-// Złożoność: O(n log n log V).
+// Raper (PA 2013, round 5A) — Aliens trick (WQS binary search) + regret greedy.
+// Complexity: O(n log n log V).
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
@@ -7,24 +7,24 @@ using ll = long long;
 int n, k;
 vector<ll> A, B;
 
-// Każda para (tłoczenie i, brokat j, i <= j) kosztuje A[i] + B[j] - lam.
-// Minimalizujemy sumę po DOWOLNEJ liczbie par (bez ograniczenia k).
-// Zwraca {minimalny koszt, maksymalna liczba par wśród rozwiązań optymalnych}.
+// Every pair (press day i, glitter day j, i <= j) costs A[i] + B[j] - lam.
+// Minimise the sum over ANY number of pairs (no k constraint).
+// Returns {minimum cost, maximum pair count among optimal solutions}.
 pair<ll, int> relaxed(ll lam) {
-    // (wartość, typ): typ 0 = świeże A (nowa para, +1 do licznika),
-    //                 typ 1 = "żal" -B[j] (podmiana brokatu w istniejącej parze, +0).
-    // Przy remisie wartości preferujemy typ 0 => maksymalizujemy liczbę par.
+    // (value, type): type 0 = fresh A (new pair, count +1),
+    //                type 1 = "regret" -B[j] (swap the glitter day of an existing pair, +0).
+    // On equal values type 0 wins => we maximise the number of pairs.
     priority_queue<pair<ll, int>, vector<pair<ll, int>>, greater<>> pq;
     ll cost = 0;
     int cnt = 0;
     for (int j = 0; j < n; j++) {
-        pq.push({A[j] - lam, 0});  // dzień j można tłoczyć i pokryć tego samego dnia
+        pq.push({A[j] - lam, 0});  // day j can press and glitter on the same day
         auto [t, type] = pq.top();
         if (t + B[j] <= 0) {
             pq.pop();
             cost += t + B[j];
             if (type == 0) cnt++;
-            pq.push({-B[j], 1});  // później możemy "oddać" B[j] i wziąć tańsze B
+            pq.push({-B[j], 1});  // later we may "give back" B[j] for a cheaper B
         }
     }
     return {cost, cnt};
@@ -39,7 +39,7 @@ int main() {
     for (auto &x : A) cin >> x;
     for (auto &x : B) cin >> x;
 
-    // Szukamy najmniejszej kary lam, przy której opłaca się wziąć >= k par.
+    // Find the smallest bonus lam for which taking >= k pairs pays off.
     ll lo = 0, hi = 2 * 1000000000LL + 2;
     while (lo < hi) {
         ll mid = lo + (hi - lo) / 2;

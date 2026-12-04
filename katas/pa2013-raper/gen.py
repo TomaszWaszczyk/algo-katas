@@ -1,4 +1,4 @@
-"""Generator losowych testów: python3 gen.py SEED [MAXN] [MAXV]"""
+"""Random test generator: python3 gen.py SEED [MAXN] [MAXV]"""
 import random
 import sys
 

@@ -1,19 +1,19 @@
-# {{NAZWA}}
+# {{NAME}}
 
-**Źródło:** <!-- link do treści / omówienia -->
-**Tagi:** <!-- np. dp, zachłan, drzewo przedziałowe -->
-**Status:** <!-- todo / w trakcie / zrobione -->
+**Source:** <!-- link to the statement / editorial -->
+**Tags:** <!-- e.g. dp, greedy, segment tree -->
+**Status:** <!-- todo / in progress / done -->
 
-## Treść w skrócie
+## Statement (original language)
 
-## Obserwacje
+## Observations
 
-## Rozwiązanie
+## Solution
 
-## Złożoność
+## Complexity
 
-## Rozwiązania
+## Solutions
 
-| Język | Plik | Uwagi |
-|-------|------|-------|
+| Language | File | Notes |
+|----------|------|-------|
 | | | |

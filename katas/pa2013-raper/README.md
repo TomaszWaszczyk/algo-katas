@@ -1,200 +1,233 @@
-# Raper (Potyczki Algorytmiczne 2013, runda 5, dywizja A)
+# Raper (Potyczki Algorytmiczne 2013, round 5, division A)
 
-**Źródło:** [treść na Szkopule](https://szkopul.edu.pl/problemset/problem/2Q4wc5jhMb-fzBtvv15yxBkk/site/?key=statement) ·
-[omówienie wideo „Raper” (5A)](https://www.youtube.com/watch?v=EAiomO9iXfk)
-**Tagi:** zachłan z „żalem” (regret greedy), wypukłość, Aliens trick / WQS binary search, przepływy
-**Status:** zrobione (C++, Python), sprawdzone stress testem
+**Source:** [statement on Szkopuł](https://szkopul.edu.pl/problemset/problem/2Q4wc5jhMb-fzBtvv15yxBkk/site/?key=statement) ·
+[video editorial "Raper" (5A)](https://www.youtube.com/watch?v=EAiomO9iXfk) (in Polish)
+**Tags:** regret greedy, convexity, Aliens trick / WQS binary search, min-cost flow
+**Status:** done (C++, Python), verified by stress test
 
-> Ten tutorial powstał na podstawie treści zadania i znanych technik.
-> Wideo może iść inną drogą (np. przez drzewo przedziałowe, zob. sekcję 7),
-> więc warto oglądać je z tym tekstem obok.
+> This tutorial is based on the problem statement and well-known techniques.
+> The video may take a different route (e.g. a segment tree, see section 7),
+> so it is worth watching it alongside this text.
 
 ---
 
-## 1. Zadanie w skrócie
+## Treść zadania (oryginał po polsku)
 
-Mamy `n` dni. Dnia `i` tłocznia bierze `A[i]` za wytłoczenie płyty,
-a firma od brokatu bierze `B[i]` za pokrycie płyty. Każda firma robi najwyżej
-**jedną płytę dziennie**. Płytę trzeba najpierw wytłoczyć, potem pokryć, ale
-może to być ten sam dzień. Wytłoczone płyty leżą w magazynie za darmo.
+> Streszczenie. Pełna, oryginalna treść:
+> [Szkopuł — Raper [A] (rap)](https://szkopul.edu.pl/problemset/problem/2Q4wc5jhMb-fzBtvv15yxBkk/site/?key=statement).
 
-Trzeba zrobić `k` płyt jak najtaniej.
+Bitbot, znany bajtocki raper, wydaje specjalną edycję albumu „Bajty z głośnika”
+na płytach winylowych pokrytych brokatem. Tłocznia płyt i firma brokatowa
+przyjmą zlecenie, ale każda z nich obsłuży najwyżej **jedną płytę dziennie**.
+Płytę trzeba najpierw wytłoczyć, a potem pokryć brokatem. Oba etapy mogą
+odbyć się tego samego dnia. Wytłoczone, a jeszcze niepokryte płyty można
+przechowywać dowolnie długo za darmo.
 
-Formalnie: wybierz `k` par `(i, j)`, gdzie `i ≤ j`. Każdy dzień może być
-użyty najwyżej raz jako `i` i najwyżej raz jako `j`. Minimalizuj `Σ A[i] + B[j]`.
+Bitbot zna cenniki obu firm na najbliższe `n` dni. Pomóż mu wybrać dni
+tłoczenia i pokrywania tak, by wyprodukować `k` płyt jak najtaniej.
 
-Przykład (`n = 8, k = 4`):
+**Wejście:** w pierwszym wierszu liczby `n` i `k`. W drugim `n` dodatnich
+liczb całkowitych: koszty tłoczenia w kolejnych dniach. W trzecim `n`
+dodatnich liczb całkowitych: koszty pokrycia brokatem w kolejnych dniach.
+
+**Wyjście:** jedna liczba całkowita, minimalny łączny koszt.
+
+**Przykład:**
 
 ```
-dzień: 1 2 3 4 5 6 7 8
-A:     3 8 7 9 9 4 6 8
-B:     2 5 9 4 3 8 9 1
+8 4
+3 8 7 9 9 4 6 8
+2 5 9 4 3 8 9 1
 ```
 
-Optimum to **32**: pary (1,1), (2,4), (3,5), (6,8), czyli 5 + 12 + 10 + 5.
-
-Ograniczenia (PA 2013): `n` do ok. 5·10⁵, koszty do 10⁹. Wynik nie mieści
-się w `int`, więc używamy `long long`.
+Wynik: `32`. Płyty tłoczymy w dniach 1, 2, 3, 6, a pokrywamy w dniach
+1, 4, 5, 8: 5 + 12 + 10 + 5 = 32.
 
 ---
 
-## 2. Pierwsza obserwacja: to są nawiasy
+## 1. The problem in short
 
-Zapisz wybrane tłoczenie jako `(` a wybrany brokat jako `)` i ułóż je w
-kolejności dni (w jednym dniu najpierw `(`, potem `)`).
+There are `n` days. On day `i` pressing a record costs `A[i]` and glittering
+a record costs `B[i]`. Each company handles at most **one record per day**.
+A record must be pressed before it is glittered (same day is fine), and
+pressed records can wait in storage for free.
 
-Zbiór wybranych dni da się sparować wtedy i tylko wtedy, gdy na **każdym
-prefiksie** liczba `(` jest ≥ liczbie `)`. To zwykły warunek poprawnego
-nawiasowania. Nie musimy pamiętać, *która* płyta idzie z którą: liczy się
-tylko liczba płyt w magazynie.
+Produce `k` records as cheaply as possible.
 
-Stąd wprost wynika DP.
+Formally: choose `k` pairs `(i, j)` with `i ≤ j`. Every day can be used at
+most once as an `i` and at most once as a `j`. Minimise `Σ A[i] + B[j]`.
 
----
-
-## 3. Brut: DP w O(n·k²)
-
-`dp[o][c]` to minimalny koszt, gdy w magazynie leży `o` płyt bez brokatu,
-a `c` płyt jest gotowych. Każdego dnia:
-
-1. możemy wytłoczyć płytę: `o → o+1`, koszt `A[i]`,
-2. potem możemy pokryć płytę: `o → o-1`, `c → c+1`, koszt `B[i]`.
-
-Odpowiedź to `dp[0][k]`. Kod: [`solutions/cpp/brute.cpp`](solutions/cpp/brute.cpp).
-
-Wolne, ale **na pewno poprawne**. Służy do sprawdzania szybkiego rozwiązania
-(`scripts/stress.sh`).
-
----
-
-## 4. Krok pośredni: zapomnij o `k`
-
-Najtrudniejsze w zadaniu jest „dokładnie `k` par”. Najpierw rozwiążmy
-prostszą wersję: każda para dostaje premię `λ`, czyli kosztuje
-`A[i] + B[j] − λ`, a my bierzemy **dowolnie wiele** par, byle suma była
-jak najmniejsza.
-
-To rozwiązuje zachłan z „żalem” (*regret greedy*) na kopcu:
+Example (`n = 8, k = 4`):
 
 ```
-dla j = 1..n:
-    wrzuć (A[j] − λ) do kopca              // dzień j może tłoczyć
-    t = minimum kopca
-    jeśli t + B[j] ≤ 0:                    // opłaca się użyć brokatu w dniu j
-        zdejmij t, koszt += t + B[j]
-        wrzuć (−B[j]) do kopca             // „żal”: może później oddamy B[j]
+day: 1 2 3 4 5 6 7 8
+A:   3 8 7 9 9 4 6 8
+B:   2 5 9 4 3 8 9 1
 ```
 
-Po co wrzucamy `−B[j]`? Jeśli w dniu `j' > j` zdejmiemy z kopca `−B[j]`,
-zysk wynosi `B[j'] − B[j]`. To znaczy: płyta, która miała brokat w dniu `j`,
-dostaje go w dniu `j'`. Zachłan może więc **cofnąć** wcześniejszą decyzję,
-gdy pojawi się lepsza okazja. Bez tego elementu zachłan byłby błędny.
+The optimum is **32**: pairs (1,1), (2,4), (3,5), (6,8), i.e. 5 + 12 + 10 + 5.
 
-Uwaga na licznik par:
-- zdjęcie świeżego `A[i] − λ` tworzy **nową parę** (`cnt += 1`),
-- zdjęcie `−B[j]` tylko **podmienia brokat** (`cnt` bez zmian).
-
-Dlatego kopiec trzyma pary `(wartość, typ)`.
-
-To jest klasyczny trik, ten sam co w zadaniu „kup tanio, sprzedaj drogo”
-(Codeforces 865D *Buy Low Sell High*). Formalnie to symulacja przepływu o
-minimalnym koszcie: zdjęcie `−B[j]` odpowiada puszczeniu przepływu krawędzią
-wsteczną.
+Constraints (PA 2013): `n` up to about 5·10⁵, costs up to 10⁹. The exact
+bounds are images on the statement page, so treat these as approximate.
+The answer does not fit in a 32-bit `int`, so use `long long`.
 
 ---
 
-## 5. Wypukłość
+## 2. First observation: it's brackets
 
-Niech `f(k)` będzie odpowiedzią dla `k` płyt. Dla przykładu (brute):
+Write each chosen pressing day as `(` and each chosen glitter day as `)`,
+in day order (within one day, `(` comes before `)`).
+
+The chosen days can be paired up if and only if **every prefix** has at
+least as many `(` as `)`. That is the usual balanced-brackets condition.
+We don't need to remember *which* record goes with which, only how many
+records are in storage.
+
+This gives a DP directly.
+
+---
+
+## 3. Brute force: DP in O(n·k²)
+
+`dp[o][c]` is the minimum cost with `o` records pressed but not glittered,
+and `c` records finished. On each day:
+
+1. we may press a record: `o → o+1`, cost `A[i]`,
+2. then we may glitter one: `o → o-1`, `c → c+1`, cost `B[i]`.
+
+The answer is `dp[0][k]`. Code: [`solutions/cpp/brute.cpp`](solutions/cpp/brute.cpp).
+
+Slow, but **certainly correct**. It is the reference for checking the fast
+solution (`scripts/stress.sh`).
+
+---
+
+## 4. Intermediate step: forget about `k`
+
+The hard part is "exactly `k` pairs". First solve an easier version: each
+pair gets a bonus `λ`, so it costs `A[i] + B[j] − λ`, and we take **any
+number** of pairs to make the sum as small as possible.
+
+A regret greedy on a heap solves this:
+
+```
+for j = 1..n:
+    push (A[j] − λ) onto the heap          // day j can press
+    t = heap minimum
+    if t + B[j] ≤ 0:                        // glittering on day j pays off
+        pop t, cost += t + B[j]
+        push (−B[j]) onto the heap          // "regret": we may give B[j] back later
+```
+
+Why push `−B[j]`? If on a later day `j' > j` we pop `−B[j]`, the gain is
+`B[j'] − B[j]`. That means the record glittered on day `j` is glittered on
+day `j'` instead. The greedy can **undo** an earlier decision when a better
+option shows up. Without this element the greedy would be wrong.
+
+Counting pairs needs care:
+- popping a fresh `A[i] − λ` creates a **new pair** (`cnt += 1`),
+- popping `−B[j]` only **swaps the glitter day** (`cnt` unchanged).
+
+So the heap stores `(value, type)` pairs.
+
+This is the classic trick from "buy low, sell high" (Codeforces 865D
+*Buy Low Sell High*). Formally it simulates min-cost flow: popping `−B[j]`
+corresponds to pushing flow along a residual (back) edge.
+
+---
+
+## 5. Convexity
+
+Let `f(k)` be the answer for `k` records. For the example (from the brute):
 
 | k    | 0 | 1 | 2  | 3  | 4  | 5  | 6  | 7  | 8  |
 |------|---|---|----|----|----|----|----|----|----|
 | f(k) | 0 | 4 | 10 | 20 | 32 | 46 | 60 | 77 | 95 |
 | Δ    |   | 4 | 6  | 10 | 12 | 14 | 14 | 17 | 18 |
 
-Przyrosty `Δ` rosną, czyli `f` jest **wypukła**: każda kolejna płyta kosztuje
-co najmniej tyle, co poprzednia. To nie przypadek. Zadanie jest przepływem
-o minimalnym koszcie (źródło → dzień `i` z kosztem `A[i]`, dzień `i` →
-dzień `i+1` za darmo, dzień `j` → ujście z kosztem `B[j]`), a koszt
-przepływu wielkości `k` zawsze jest wypukły w `k`. Kolejne ścieżki
-powiększające są coraz droższe.
+The increments `Δ` never decrease, so `f` is **convex**: each extra record
+costs at least as much as the previous one. This is no accident. The
+problem is a min-cost flow (source → day `i` with cost `A[i]`, day `i` →
+day `i+1` for free, day `j` → sink with cost `B[j]`), and the cost of a
+flow of size `k` is always convex in `k`. Successive augmenting paths get
+more expensive.
 
 ---
 
 ## 6. Aliens trick (WQS binary search)
 
-Z sekcji 4 umiemy policzyć
+Section 4 lets us compute
 
 ```
-g(λ) = min po m  [ f(m) − λ·m ]
+g(λ) = min over m  [ f(m) − λ·m ]
 ```
 
-i dostać `m`, które to minimum osiąga. Geometrycznie: przykładamy do wykresu
-`f` prostą o nachyleniu `λ` i patrzymy, w którym punkcie go dotyka.
+together with an `m` that attains the minimum. Geometrically: lay a line
+with slope `λ` against the graph of `f` and see where it touches.
 
-Ponieważ `f` jest wypukła, im większe `λ`, tym dalej w prawo jest punkt
-styczności. Zatem:
+Because `f` is convex, the larger `λ` is, the further right the touching
+point. So:
 
-1. szukamy binarnie **najmniejszego** `λ`, dla którego zachłan bierze `≥ k`
-   par (przy remisach liczymy **maksymalną** możliwą liczbę par),
-2. dla tego `λ` prosta dotyka wykresu także w punkcie `k`, więc
+1. binary search for the **smallest** `λ` for which the greedy takes `≥ k`
+   pairs (on ties, counting the **maximum** possible number of pairs),
+2. for that `λ` the line also touches the graph at `k`, so
    **`f(k) = g(λ) + λ·k`**.
 
-Remisy są ważne. Gdy kilka kolejnych `Δ` jest równych (w przykładzie
-`Δ₅ = Δ₆ = 14`), dla `λ = 14` prosta dotyka całego odcinka `m ∈ [4, 6]`.
-Zachłan musi wtedy konsekwentnie zwracać jeden koniec tego odcinka. U nas
-jest to prawy koniec: warunek `t + B[j] ≤ 0` (a nie `< 0`) i przy równej
-wartości kopiec woli świeże `A` od „żalu”. Wtedy wzór `g(λ) + λ·k` daje
-dobry wynik dla każdego `k` z odcinka, nawet jeśli zachłan wziął więcej par.
+Ties matter. When several consecutive `Δ` are equal (in the example
+`Δ₅ = Δ₆ = 14`), for `λ = 14` the line touches the whole segment
+`m ∈ [4, 6]`. The greedy must then always return the same end of that
+segment. Here it is the right end: the condition is `t + B[j] ≤ 0` (not
+`< 0`), and on equal values the heap prefers a fresh `A` over a regret.
+Then `g(λ) + λ·k` is correct for every `k` in the segment, even if the
+greedy took more pairs.
 
-`λ` przeszukujemy na `[0, 2·10⁹ + 2]`. Para nigdy nie kosztuje więcej niż
-`2·10⁹`, więc dla górnej granicy zachłan bierze wszystkie `n` par.
+We search `λ` over `[0, 2·10⁹ + 2]`. A pair never costs more than
+`2·10⁹`, so at the upper bound the greedy takes all `n` pairs.
 
-**Złożoność:** `O(n log n · log V)`, gdzie `V ≈ 2·10⁹`. Dla `n = 5·10⁵`
-w C++ to ok. 1,1 s (pomiar lokalny).
+**Complexity:** `O(n log n · log V)`, where `V ≈ 2·10⁹`. For `n = 5·10⁵`
+the C++ version runs in about 1.1 s (local measurement).
 
-Kod: [`solutions/cpp/solution.cpp`](solutions/cpp/solution.cpp),
+Code: [`solutions/cpp/solution.cpp`](solutions/cpp/solution.cpp),
 [`solutions/python/solution.py`](solutions/python/solution.py).
 
 ---
 
-## 7. Inne podejście: drzewo przedziałowe w O(k log n)
+## 7. Another approach: segment tree in O(k log n)
 
-Opis z [bloga Clarisa (rozwiązania PA 2013)](https://www.cnblogs.com/clrs97/p/15765238.html):
-wracamy do nawiasów i `k` razy bierzemy najtańszą parę, która zachowuje
-poprawność.
+From [Claris's blog (PA 2013 solutions)](https://www.cnblogs.com/clrs97/p/15765238.html):
+go back to brackets and take, `k` times, the cheapest pair that keeps the
+sequence balanced.
 
-- Niech `s[x]` będzie sumą prefiksową nawiasów (`(` = +1, `)` = −1).
-- Para `(` w `i`, `)` w `j ≥ i` dodaje `+1` do `s` na `[i, j−1]`. Zawsze wolno.
-- Para `)` w `j`, `(` w `i > j` dodaje `−1` na `[j, i−1]`. Wolno tylko, gdy
-  `min s` na tym przedziale jest `> 0`. To jest właśnie „cofanie” decyzji.
-- Drzewo przedziałowe z leniwą propagacją trzyma w węzłach najlepsze
-  kandydujące pary obu typów i minimum `s`.
+- Let `s[x]` be the prefix sum of the brackets (`(` = +1, `)` = −1).
+- A pair `(` at `i`, `)` at `j ≥ i` adds `+1` to `s` on `[i, j−1]`. Always allowed.
+- A pair `)` at `j`, `(` at `i > j` adds `−1` on `[j, i−1]`. Allowed only
+  if `min s` on that range is `> 0`. This is exactly the "undo" move.
+- A segment tree with lazy propagation keeps, per node, the best candidate
+  pairs of both kinds and the minimum of `s`.
 
-Szybsze asymptotycznie, ale dużo trudniejsze do napisania. Dobre jako
-kolejne ćwiczenie.
+Asymptotically faster, but much harder to write. A good next exercise.
 
 ---
 
-## 8. Jak to przećwiczyć
+## 8. How to practise
 
-1. Napisz brute (sekcja 3) i porównaj go z wynikami z tabeli w sekcji 5.
-2. Napisz zachłan z sekcji 4 dla stałego `λ`. Sprawdź ręcznie na
-   przykładzie dla `λ = 13`: powinny wyjść 4 pary.
-3. Dodaj wyszukiwanie binarne po `λ` (sekcja 6) i uruchom stress test.
-4. Przepisz rozwiązanie w kolejnym języku do `solutions/<język>/solution.*`.
-5. Dla chętnych: wersja z drzewem przedziałowym (sekcja 7).
+1. Write the brute (section 3) and compare it with the table in section 5.
+2. Write the greedy from section 4 for a fixed `λ`. Check by hand on the
+   example with `λ = 13`: you should get 4 pairs.
+3. Add the binary search over `λ` (section 6) and run the stress test.
+4. Rewrite the solution in another language under `solutions/<lang>/solution.*`.
+5. Bonus: the segment-tree version (section 7).
 
 ```bash
-scripts/test.sh katas/pa2013-raper            # testy przykładowe, wszystkie języki
-scripts/stress.sh katas/pa2013-raper cpp 2000 # porównanie z brute
+scripts/test.sh katas/pa2013-raper            # sample tests, all languages
+scripts/stress.sh katas/pa2013-raper cpp 2000 # compare against brute
 scripts/stress.sh katas/pa2013-raper python 300
 ```
 
-## Rozwiązania
+## Solutions
 
-| Język  | Plik | Uwagi |
-|--------|------|-------|
-| C++    | [`solutions/cpp/solution.cpp`](solutions/cpp/solution.cpp) | Aliens + kopiec, ok. 1,1 s dla n = 5·10⁵ |
-| C++    | [`solutions/cpp/brute.cpp`](solutions/cpp/brute.cpp) | DP O(n·k²), wzorzec do stress testów |
-| Python | [`solutions/python/solution.py`](solutions/python/solution.py) | ta sama idea; za wolne dla maksymalnych testów |
+| Language | File | Notes |
+|----------|------|-------|
+| C++    | [`solutions/cpp/solution.cpp`](solutions/cpp/solution.cpp) | Aliens + heap, ~1.1 s for n = 5·10⁵ |
+| C++    | [`solutions/cpp/brute.cpp`](solutions/cpp/brute.cpp) | DP O(n·k²), reference for stress tests |
+| Python | [`solutions/python/solution.py`](solutions/python/solution.py) | same idea; too slow for max tests |

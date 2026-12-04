@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Sprawdza rozwiązania na testach tests/*.in -> tests/*.out.
-# Użycie: scripts/test.sh [KATALOG_KATA] [JĘZYK]
-#   scripts/test.sh                              # wszystkie kata, wszystkie języki
-#   scripts/test.sh katas/pa2013-raper python    # jedno kata, jeden język
+# Checks solutions against tests/*.in -> tests/*.out.
+# Usage: scripts/test.sh [KATA_DIR] [LANG]
+#   scripts/test.sh                              # all katas, all languages
+#   scripts/test.sh katas/pa2013-raper python    # one kata, one language
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/lang.sh"
@@ -18,7 +18,7 @@ for dir in ${katas[@]}; do
         l=$(basename "$(dirname "$src")")
         mkdir -p "$tmp/$l"
         if ! cmd=$(build_solution "$src" "$tmp/$l"); then
-            echo "FAIL $(basename "$dir") [$l]: kompilacja"; fail=1; continue
+            echo "FAIL $(basename "$dir") [$l]: build failed"; fail=1; continue
         fi
         for in in "$dir"/tests/*.in; do
             [[ -f "$in" ]] || continue
